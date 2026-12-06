@@ -11,6 +11,8 @@
 </p>
 
 ![نموذج من أسلوب الفيديوهات](examples/style-preview.png)
+https://github.com/user-attachments/assets/2942e46a-52ca-4485-8fdd-ea28bb9f703f
+
 <sub>نموذج توضيحي بعلامة وهمية: مشهد بالثيم الداكن مع حدود المناطق الآمنة، وبطاقة ختام بالثيم الفاتح.</sub>
 
 ---
