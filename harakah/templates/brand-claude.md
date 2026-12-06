@@ -46,6 +46,7 @@ Rules: no gradients, no neon, no extra colors. Optional motif: logo mark as fain
 
 ## 7. Voiceover (ElevenLabs)
 - Model: Eleven v4 · Language: Arabic · Stability ~[60]% · Similarity ~[75]%.
+- Voice source: **[upload | tools]** (upload = user generates/records the file and drops it in the video folder; tools = `eleven_tts.py` with `ELEVENLABS_API_KEY`).
 - Voice: **[اسم الصوت]** (Voice ID: `[ID]`).
 - Short sentences, light tashkeel only on risky words.
 - Scripts never include the closing line if a saved take exists; append it with `voice_tail.py` (~0.35 s pause).
