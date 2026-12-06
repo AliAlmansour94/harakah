@@ -108,16 +108,18 @@ harakah/
     elevenlabs.md               الإعدادات والنطق وتوفير الرصيد
     design-system.md            المقاسات والخطوط والألوان والحركة
     motion-patterns.md          مقاطع حركة جاهزة (GSAP)
+    scene-types.md              ٦ أنماط مشاهد وقاعدة التنويع
     reference-analysis.md       تحليل فيديو مرجعي
     fix-prompts.md              أوامر تعديل جاهزة
   templates/
     brand-claude.md             قالب ملف الهوية
     brief.md                    قالب بريف الفيديو
   scripts/
+    doctor.py                   فحص جاهزية الجهاز وطريقة إصلاح الناقص
     brand_colors.py             ألوان الشعار ← لوحة مقترحة
     eleven_tts.py               خيار "ثبّت الأدوات": صوت ElevenLabs + توقيت كل كلمة
     voice_tail.py               لصق جملة الختام بمستوى صوت متطابق
-    qa_video.py                 فحص الفيديو النهائي
+    qa_video.py                 فحص الفيديو النهائي (المواصفات، الأسود، التجمّد، السكوت، الذروة، QR)
 ```
 
 ## ملاحظات
