@@ -47,6 +47,26 @@ https://github.com/user-attachments/assets/2942e46a-52ca-4485-8fdd-ea28bb9f703f
 
 ## التركيب
 
+### الطريقة الأسهل: خل Claude Code يثبّتها لك
+
+افتح Claude Code، وانسخ النص هذا والصقه كامل:
+
+```
+ثبّت لي سكيل «حركة» من https://github.com/AliAlmansour94/harakah
+1. نزّل آخر إصدار: https://github.com/AliAlmansour94/harakah/releases/latest/download/harakah.skill (ملف zip).
+2. فك ضغطه، وانسخ مجلد harakah إلى مجلد سكيلات المستخدم: ~/.claude/skills/ (وفي ويندوز C:\Users\<اسمي>\.claude\skills\). إذا فيه نسخة قديمة استبدلها.
+3. تأكد إن الملف .claude/skills/harakah/SKILL.md موجود.
+4. شيك على جهازي: Node 22.19 أو أحدث، وFFmpeg، وPython 3. قل لي وش الناقص وكيف أثبّته خطوة خطوة بلغة بسيطة.
+5. أعطني أوامر تثبيت HyperFrames أشغّلها بنفسي:
+   claude plugin marketplace add heygen-com/hyperframes
+   claude plugin install hyperframes@hyperframes
+6. في الآخر قل لي: سكّر Claude Code وافتحه من مجلد فيديوهاتي، واكتب /harakah
+```
+
+بيطلب منك إذن قبل كل أمر، فوافق. وبعد ما تعيد التشغيل، اكتب `/harakah` وابدأ.
+
+### أو يدويًا
+
 1. **اضغط الزر البنفسجي ١** فوق، وبينزل لك ملف `harakah.skill`.
 2. **لـ Claude Code** (المكان الأساسي للسكيل): فك ضغط الملف، وانسخ مجلد `harakah` إلى:
    - Windows: `C:\Users\اسمك\.claude\skills\`
