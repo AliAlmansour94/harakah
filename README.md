@@ -5,7 +5,7 @@
 **سكيل لـ Claude Code يحوّله إلى مصمم موشن ومحرر فيديو: يبني فيديوهات عمودية (TikTok، Reels، Shorts) بهوية علامتك، بتعليق صوتي من ElevenLabs، ويصدّرها MP4 جاهزة للنشر.**
 
 <p align="center">
-<a href="https://claude.ai/customize/skills"><img src="https://img.shields.io/badge/2-Add_to_Claude-D97757?style=for-the-badge" alt="٢ أضفه إلى Claude"></a>
+<a href="#التركيب"><img src="https://img.shields.io/badge/2-Install_in_Claude_Code-D97757?style=for-the-badge" alt="٢ ثبّته في Claude Code"></a>
 &nbsp;
 <a href="https://github.com/AliAlmansour94/harakah/releases/latest/download/harakah.skill"><img src="https://img.shields.io/badge/1-Download_skill-6E56CF?style=for-the-badge" alt="١ حمّل السكيل"></a>
 </p>
@@ -101,6 +101,7 @@ cp -r harakah/harakah ~/.claude/skills/
 ```
 harakah/
   SKILL.md                      طريقة العمل كاملة
+  CHANGES.md                    سجل التغييرات
   references/
     setup.md                    تثبيت الأدوات، وخيارا الصوت (ارفعه أو ثبّت ElevenLabs)
     brand-setup.md              أسئلة الهوية

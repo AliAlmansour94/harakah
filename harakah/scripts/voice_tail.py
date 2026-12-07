@@ -54,8 +54,10 @@ def main():
         f'anullsrc=r={a.rate}:cl=stereo,atrim=duration={a.pause}[s];'
         f'[v][s][t]concat=n=3:v=0:a=1[out]'
     )
+    # WAV = PCM بلا فقد؛ أي امتداد ثاني (mp3، m4a…) يختار FFmpeg ترميزه من الامتداد
+    codec = ['-c:a', 'pcm_s16le'] if a.out.lower().endswith('.wav') else []
     run(['ffmpeg', '-y', '-hide_banner', '-i', a.voice, '-i', a.tail, '-filter_complex', filt,
-         '-map', '[out]', '-c:a', 'pcm_s16le', a.out])
+         '-map', '[out]', *codec, a.out])
     total = duration(a.out)
     start = dv + a.pause
     print(f'تم: {a.out} · المدة {total:.3f} ث')
