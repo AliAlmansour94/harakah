@@ -1,3 +1,9 @@
+# v1.3 (2026-12-07)
+
+- scripts/voice_tail.py: كان يفرض ترميز WAV (pcm_s16le) مهما كان امتداد `--out`، فـ `--out voiceover.mp3` يفشل بخطأ FFmpeg غامض. صار WAV للـ ‎.wav فقط، وباقي الامتدادات (mp3، m4a…) يختار FFmpeg ترميزها. جُرّب على الثلاثة.
+- references/design-system.md: عرض البطاقات كان «~780px»، وهذا يخرج عن المنطقة الآمنة نفسها (x من 120 إلى 888 = 768px، و660px تحت y=840). صار «≤ 768px (و≤ 660px تحت y=840)» متسقًا مع جدول المناطق الآمنة وscene-types.md.
+- README.md (خارج الحزمة): الزر ٢ كان «Add to Claude» ويفتح صفحة سكيلات claude.ai، والسكيل لـ Claude Code. صار «Install in Claude Code» ويودّي لقسم التركيب. وأُضيف CHANGES.md لشجرة المحتويات.
+
 # v1.2 (2026-12-06)
 
 - scripts/doctor.py (جديد): فحص جاهزية الجهاز (Node 22.19+، npm/npx، FFmpeg/ffprobe، Python 3.9+، Pillow اختياري، HyperFrames عبر `npx --no-install` أو الإضافة على القرص، ووجود ELEVENLABS_API_KEY بدون طباعته). ✅/⚠️/❌ مع الإصدار وطريقة الإصلاح لـ Windows وماك، ورمز خروج 1 إذا ناقص أساسي. بدون إنترنت وبدون مكتبات.
