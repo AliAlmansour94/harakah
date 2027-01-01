@@ -10,15 +10,26 @@
 | **Node.js 22.19 أو أحدث** | HyperFrames يشتغل عليه | `node -v` |
 | **FFmpeg** | تصدير MP4 ودمج الصوت والفحص | `ffmpeg -version` |
 | **Python 3** | سكربتات السكيل | `python --version` |
+| **أمر `claude`** | تركيب إضافة HyperFrames فقط | `claude --version` |
+| **Git** | احتياط لتركيب الإضافة، لأنها تنزل من GitHub | `git --version` |
+
+**قبل `doctor.py`:** السكربت نفسه يحتاج Python، فتأكد من الأدوات بأوامر الجدول أولًا. وعلى Windows مرة وحدة:
+```powershell
+'python','node','ffmpeg','git','claude' | ForEach-Object { if (Get-Command $_ -ErrorAction SilentlyContinue) { "OK  $_" } else { "MISSING  $_" } }
+```
+تنبيه: إذا ظهر python موجودًا لكن `python --version` فتح متجر مايكروسوفت أو لم يطبع رقمًا، فهو غير مركّب.
 
 تثبيت سريع على Windows:
 ```powershell
 winget install OpenJS.NodeJS.LTS
 winget install Gyan.FFmpeg
 winget install Python.Python.3.12
+winget install Git.Git
 ```
 ماك: `brew install node ffmpeg python`.
-بعد التثبيت: **أغلق الطرفية وافتحها من جديد** حتى تنقرأ المسارات.
+بعد التثبيت: **أغلق الطرفية وافتحها من جديد** حتى تنقرأ المسارات. وفي تطبيق Claude لسطح المكتب: **أغلق التطبيق كاملًا وافتحه**، فجلسة جديدة وحدها قد لا تكفي.
+
+**أمر `claude` غير موجود؟** مستخدم تطبيق سطح المكتب ممكن ما يكون عنده. يركّبه المستخدم بنفسه: `winget install Anthropic.ClaudeCode` (وطريقة ماك في code.claude.com/docs).
 
 ## ٢. HyperFrames (محرك الفيديو)
 
@@ -39,9 +50,17 @@ npx skills add heygen-com/hyperframes
 
 التحقق من كل شي:
 ```bash
-npx hyperframes doctor
+npx --yes hyperframes@0.9.72 doctor
 ```
 أي خطأ فيه (FFmpeg، Node، المتصفح) يتصلح قبل أول فيديو.
+
+**رقمان مختلفان، وهذا طبيعي:** الإضافة تعطي Claude التعليمات ويتحدث رقمها (مثل 0.10.85)، أما البناء والفحص والتصدير فبالمحرك **0.9.72** لأنه المجرّب مع القوالب. المعتمد هو رقم القوالب، فلا ترفعه بسبب رقم الإضافة.
+
+**الخصوصية:** HyperFrames يرسل إحصائيات استخدام لأصحابه افتراضيًا. اعرض على المستخدم إيقافها مرة وحدة:
+```bash
+npx --yes hyperframes@0.9.72 telemetry disable
+```
+أو متغير البيئة `HYPERFRAMES_NO_TELEMETRY=1`.
 
 ## ٣. ElevenLabs (التعليق الصوتي)
 
@@ -76,7 +95,7 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\.cache\hyperframes\whisper
 ```powershell
 curl.exe -L -o "$env:USERPROFILE\.cache\hyperframes\whisper\models\ggml-large-v3.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin
 ```
-المؤثرات وفحص الجودة تحتاج numpy:
+**قبل أول تسليم** ثبّت numpy، فبدونه لا يعمل `review.py` (من خطوات التسليم) ولا `sound_mix.py`. وPillow لألوان الشعار وورقة المراجعة:
 ```powershell
 python -m pip install numpy pillow
 ```
@@ -111,4 +130,4 @@ python -m pip install numpy pillow
 | qrcode (اختياري، لكود واتساب) | 8.2 |
 
 **الخطوط:** القالبان يستخدمان Noto Kufi Arabic وIBM Plex Sans Arabic (SIL OFL 1.1). ينزّلهما `scripts/fetch_fonts.py` مع ملفي الرخصة، وتُحمَّل من ملفات محلية داخل المشروع.
-**الإنترنت:** التصدير يحمّل GSAP من jsDelivr. للعمل بلا إنترنت احفظ الملف نفسه في `assets/` وغيّر السطر في `index.html`.
+**الإنترنت:** التصدير يحمّل GSAP من jsDelivr. للعمل بلا إنترنت احفظ الملف نفسه في `assets/` وغيّر السطر في `index.html`. السطر فيه بصمة تحقق (`integrity`): إذا تغيّر الملف عند المصدر يرفضه المتصفح، وإذا رفعت رقم GSAP لازم تغيّر البصمة معه. والخطوط كذلك لها بصمات في `fetch_fonts.py`.
