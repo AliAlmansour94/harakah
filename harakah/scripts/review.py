@@ -9,7 +9,7 @@ Two halves, and both are needed. This script finds what numbers can find. The pi
 in qa/ and add what you see. A review without looked-at pictures is not finished, and the report says so.
 There is no score here on purpose: a film is ready when no open finding of severity high or medium is left.
 Needs FFmpeg, numpy, Node. Nothing is uploaded."""
-import argparse, collections, datetime, json, pathlib, re, subprocess, sys
+import argparse, collections, datetime, json, os, pathlib, re, subprocess, sys
 import numpy as np
 sys.stdout.reconfigure(encoding="utf8"); HERE = pathlib.Path(__file__).resolve().parent
 W, H = 108, 192  # size used for measuring only
@@ -108,7 +108,7 @@ def sources(d, F):
 
 def engine(d, F):
     """hyperframes check: overlap, text cut or outside the safe area, contrast, runtime errors, console errors"""
-    out = []; r = subprocess.run("npx --yes hyperframes@0.9.72 check --json --at-transitions --max-transition-samples 24 --no-collapse-static --max-issues 2000 --budget 90s", cwd=d, shell=True, capture_output=True, text=True, encoding="utf8", errors="replace")
+    out = []; r = subprocess.run("npx --yes hyperframes@0.9.72 check --json --at-transitions --max-transition-samples 24 --no-collapse-static --max-issues 2000 --budget 90s", cwd=d, env={"HYPERFRAMES_NO_TELEMETRY": "1", **os.environ}, shell=True, capture_output=True, text=True, encoding="utf8", errors="replace")
     try: j = json.loads(r.stdout[r.stdout.index("{"):])
     except ValueError: return [finding("check", "فحص HyperFrames لم يكتمل", severity="high", cause=(r.stderr or r.stdout)[-160:], fix="شغّله وحده واقرأ الخطأ")]
     G = collections.OrderedDict(); L = j.get("layout") or {}; seen = sorted({*(L.get("samples") or []), *(L.get("transitionSamples") or [])})
