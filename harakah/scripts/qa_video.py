@@ -166,7 +166,7 @@ def main():
         tp = re.findall(r'Peak:\s+(-?[\d.]+|-inf) dBFS', log)
         if i:
             L = float(i[-1])
-            rows.append(('ℹ️' if -20 <= L <= -12 else '⚠️', 'الارتفاع', f'{L} LUFS', '−14 إلى −16 للمنصات'))
+            rows.append(('ℹ️' if -20 <= L <= -12.5 else '⚠️', 'الارتفاع', f'{L} LUFS', '−14 إلى −16 للمنصات'))
         if tp:
             P = float(tp[-1])
             check('الذروة الحقيقية', P <= TRUEPEAK_MAX, f'{P} dBTP', f'≤ {TRUEPEAK_MAX:g} dBTP (بدون تشويه)', fail='⚠️')

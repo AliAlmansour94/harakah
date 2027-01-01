@@ -3,7 +3,7 @@
 الاستخدام:
     python doctor.py
 
-يفحص: Node (22.19+)، npm/npx، FFmpeg وffprobe، Python (3.9+)، Pillow (اختياري)، HyperFrames،
+يفحص: Node (22.19+)، npm/npx، FFmpeg وffprobe، Python (3.9+)، HyperFrames، والاختياري: Pillow وnumpy وWhisper وEdge/Chrome،
 ووجود ELEVENLABS_API_KEY (بدون طباعته). لا يتصل بالإنترنت: HyperFrames يُفحص بـ `npx --no-install`
 وبالبحث عن إضافة Claude Code على القرص، بدون أي تنزيل.
 
@@ -56,6 +56,9 @@ FIX = {
     'ffmpeg': 'ثبّت FFmpeg. Windows: winget install Gyan.FFmpeg ثم أغلق الطرفية وافتحها · ماك: brew install ffmpeg',
     'python': 'ثبّت Python 3.9 أو أحدث. Windows: winget install Python.Python.3.12 · ماك: brew install python',
     'pillow': 'مطلوب فقط لاستخراج ألوان الشعار: python -m pip install Pillow (ماك: python3 -m pip install Pillow)',
+    'numpy': 'مطلوب للمؤثرات ومزامنة الفم وفحص الجودة: python -m pip install numpy',
+    'whisper': 'مطلوب لتوقيت كلمات صوت جاهز: نسخة FFmpeg الكاملة (Gyan.FFmpeg)، والنموذج من references/setup.md القسم ٤',
+    'browser': 'مطلوب لتصوير الغلاف فقط (scripts/cover.py): ثبّت Microsoft Edge أو Google Chrome',
     'hf': 'ثبّت إضافة HyperFrames بنفسك في Claude Code: claude plugin marketplace add heygen-com/hyperframes ثم claude plugin install hyperframes@hyperframes',
     'key': 'اختياري (خيار "ثبّت الأدوات"): أضف ELEVENLABS_API_KEY كمتغير بيئة، الخطوات في references/setup.md القسم ٣. بدونه ترفع الصوت بنفسك.',
 }
@@ -118,6 +121,33 @@ def check_pillow():
         add(WARN, 'Pillow (اختياري)', 'غير موجود', FIX['pillow'])
 
 
+def check_numpy():
+    try:
+        import numpy
+        add(OK, 'numpy (اختياري)', numpy.__version__)
+    except Exception:
+        add(WARN, 'numpy (اختياري)', 'غير موجود', FIX['numpy'])
+
+
+def check_whisper():
+    exe = shutil.which('ffmpeg')
+    if not exe:
+        return
+    code, out = run([exe, '-hide_banner', '-filters'])
+    has = bool(re.search(r'\bwhisper\b', out or ''))
+    add(OK if has else WARN, 'مرشّح Whisper (اختياري)', 'موجود في FFmpeg' if has else 'غير موجود في هذه النسخة', FIX['whisper'])
+    found = glob.glob(os.path.join(os.path.expanduser('~'), '.cache', 'hyperframes', 'whisper', 'models', 'ggml-*.bin'))
+    add(OK if found else WARN, 'نموذج Whisper (اختياري)', '، '.join(os.path.basename(f) for f in found) if found else 'غير موجود', FIX['whisper'])
+
+
+def check_browser():
+    paths = [os.path.join(os.environ.get(v, ''), *p) for v in ('ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA') if os.environ.get(v)
+             for p in (('Microsoft', 'Edge', 'Application', 'msedge.exe'), ('Google', 'Chrome', 'Application', 'chrome.exe'))]
+    paths += ['/Applications/Google Chrome.app', '/Applications/Microsoft Edge.app']
+    hit = next((p for p in paths if os.path.exists(p)), None) or shutil.which('google-chrome') or shutil.which('chromium') or shutil.which('msedge')
+    add(OK if hit else WARN, 'Edge أو Chrome (اختياري)', 'موجود' if hit else 'غير موجود', FIX['browser'])
+
+
 def find_hf_plugin():
     home = os.path.expanduser('~')
     pats = [os.path.join(home, '.claude', 'plugins', 'cache', '*', 'hyperframes', '*', 'skills', 'hyperframes', 'SKILL.md'),
@@ -172,6 +202,9 @@ def main():
     check_ffmpeg()
     check_python()
     check_pillow()
+    check_numpy()
+    check_whisper()
+    check_browser()
     check_hyperframes()
     check_key()
 
