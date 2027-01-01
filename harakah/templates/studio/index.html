@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ar" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Studio template</title>
+    <!-- GSAP needs internet while rendering. For offline work save the same file in assets/ and change this line. -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="film-data.js"></script>
+    <script src="engine/shapes.js"></script>
+    <script src="engine/motion.js"></script>
+    <style>
+      /* Fonts: run scripts/fetch_fonts.py once. Swap the two families for the brand's own. */
+      @font-face { font-family: "Head"; src: url("assets/fonts/NotoKufiArabic-wght.ttf"); font-weight: 100 900; }
+      @font-face { font-family: "Body"; src: url("assets/fonts/IBMPlexSansArabic-Medium.ttf"); font-weight: 500; }
+      @font-face { font-family: "Body"; src: url("assets/fonts/IBMPlexSansArabic-Bold.ttf"); font-weight: 700; }
+      /* Brand colours live here only. film.js reads them. Keep them 6-digit hex. */
+      :root { --ink: #14213d; --main: #274690; --paper: #f7f5ef; --soft: #e6e9f0; --accent: #ff9f1c; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--paper); font-family: "Body"; font-weight: 500; color: var(--ink); direction: rtl; }
+      #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .scene { position: absolute; inset: 0; }
+      /* text lives in the area every app leaves free. Wider frames: see references/motion-graphics.md */
+      .box { position: absolute; left: 140px; width: 725px; }
+      h1 { font-family: "Head"; font-weight: 800; font-size: calc(var(--k, 1) * 100px); line-height: 1.45; letter-spacing: 0; }
+      .sub { font-size: 48px; line-height: 1.6; }
+      .big { font-family: "Head"; font-weight: 900; font-size: calc(var(--k, 1) * 190px); line-height: 1; }
+      .dark { color: var(--paper); }
+      /* the number inside the ring, and the three labels that ride from the ring to the bars. film.js places them */
+      #mid { position: absolute; width: 400px; text-align: center; }
+      .lab { position: absolute; left: 0; top: 0; width: 200px; text-align: center; font-weight: 700; color: #ffffff; font-size: 44px; line-height: 1.25; }
+      .lab b { display: block; font-family: "Head"; font-weight: 900; font-size: 64px; line-height: 1.1; }
+      #l2 { color: var(--ink); }
+      .lat { direction: ltr; unicode-bidi: isolate; }
+      mark { background: none; color: inherit; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920">
+      <canvas id="stage" width="1080" height="1920" data-layout-ignore></canvas>
+
+      <div class="scene" id="s1"><div class="box"><h1>وين يروح <mark class="hl">يومك؟</mark></h1></div></div>
+      <div class="scene dark" id="s2"><div class="box"><h1>قسّمه على ثلاثة</h1></div><div id="mid"><div class="big" id="n">0</div><p class="sub"><span>ساعة</span></p></div></div>
+      <div class="scene" id="s3"><div class="box"><h1>ثلث كامل لك</h1></div></div>
+      <div class="lab" id="l0"><b>8</b>نوم</div><div class="lab" id="l1"><b>8</b>عمل</div><div class="lab" id="l2"><b>8</b>لك</div>
+      <div class="scene" id="s4"><div class="box"><h1>ابدأ بساعة وحدة اليوم</h1><p class="sub" style="font-weight: 700; margin-top: 20px">هنا دعوتك للمشاهد</p></div></div>
+
+      <audio id="sound" class="clip" src="assets/mix.wav" data-start="0" data-duration="14" data-track-index="1" data-volume="1"></audio>
+    </div>
+    <script src="film.js"></script>
+  </body>
+</html>

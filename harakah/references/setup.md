@@ -35,6 +35,8 @@ npx skills add heygen-com/hyperframes
 ```
 ثم جلسة جديدة.
 
+وللتشغيل بلا تثبيت، وهو اللي تستخدمه القوالب برقم نسخة ثابت: `npx --yes hyperframes@0.9.72 <command>`.
+
 التحقق من كل شي:
 ```bash
 npx hyperframes doctor
@@ -61,7 +63,24 @@ npx hyperframes doctor
 
 إذا الصوت من موقع ElevenLabs أو تسجيل بشري، نحتاج توقيت الكلمات:
 - **HyperFrames**: سكيل `/media-use` فيه التفريغ، أو اطلب "فرّغ الصوت بتوقيت الكلمات".
-- **whisper.cpp** (محلي ومجاني، يدعم العربي): نموذج `large-v3` أدق للعربي. Claude Code يقدر يثبته ويشغّله لك.
+- **`scripts/transcribe.py`** (الموصى به، محلي ومجاني): يستخدم مرشّح Whisper الموجود داخل FFmpeg، بلا برنامج منفصل. يحتاج النسخة الكاملة full، ونموذج `large-v3` (تنزيل مرة وحدة، حوالي 3.1GB، رخصة MIT).
+
+تأكد من المرشّح (لازم يطلع سطر فيه `whisper`):
+```powershell
+ffmpeg -hide_banner -filters | findstr whisper
+```
+ثم النموذج، بعد موافقة المستخدم على الحجم:
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.cache\hyperframes\whisper\models"
+```
+```powershell
+curl.exe -L -o "$env:USERPROFILE\.cache\hyperframes\whisper\models\ggml-large-v3.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin
+```
+المؤثرات وفحص الجودة تحتاج numpy:
+```powershell
+python -m pip install numpy pillow
+```
+**قبل أي تثبيت اذكر للمستخدم الأداة ومصدرها ورخصتها (`engines.md`) وانتظر موافقته.**
 
 ## ٥. مجلد العمل
 
@@ -77,3 +96,19 @@ npx hyperframes doctor
     └── final.mp4
 ```
 افتح Claude Code دائمًا من مجلد `فيديوهاتي/` حتى يقرأ `CLAUDE.md` تلقائيًا.
+
+## ٦. الإصدارات المجرّبة
+جُرّبت على Windows 11. الأحدث غالبًا يعمل، لكن رقم HyperFrames يُثبَّت.
+
+| الأداة | الإصدار |
+|---|---|
+| Node.js / npx | 26.13.1 / 11.20.0 |
+| HyperFrames | **0.9.72** |
+| GSAP | 3.15.0 |
+| FFmpeg | 9.1 full build من gyan.dev |
+| Python | 3.12.10 |
+| numpy / Pillow | 2.5.5 / 13.0.0 |
+| qrcode (اختياري، لكود واتساب) | 8.2 |
+
+**الخطوط:** القالبان يستخدمان Noto Kufi Arabic وIBM Plex Sans Arabic (SIL OFL 1.1). ينزّلهما `scripts/fetch_fonts.py` مع ملفي الرخصة، وتُحمَّل من ملفات محلية داخل المشروع.
+**الإنترنت:** التصدير يحمّل GSAP من jsDelivr. للعمل بلا إنترنت احفظ الملف نفسه في `assets/` وغيّر السطر في `index.html`.

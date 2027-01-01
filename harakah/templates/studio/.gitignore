@@ -1,0 +1,8 @@
+assets/*.wav
+assets/*.mp3
+assets/fonts/*.ttf
+lips.js
+.hyperframes/
+node_modules/
+qa/
+*.mp4

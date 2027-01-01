@@ -1,0 +1,7 @@
+assets/*.wav
+assets/fonts/*.ttf
+mouth.js
+.hyperframes/
+node_modules/
+*.mp4
+snap*/

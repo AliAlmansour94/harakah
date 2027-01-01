@@ -20,7 +20,7 @@ Read this file before any new video or design for this brand. Apply it unless I 
 Rules: no gradients, no neon, no extra colors. Optional motif: logo mark as faint line art (5–8% opacity), drifting.
 
 ## 3. Typography
-- Arabic: **[Tajawal]** — ExtraBold/Bold headlines, Medium body. Local woff2 in `assets/fonts/`.
+- Arabic: **[Tajawal]** — ExtraBold/Bold headlines, Medium body. Local woff2 or TTF in `assets/fonts/`.
 - Latin & numbers: **[Inter]**.
 - True RTL, connected letters, reveal whole words/lines.
 
@@ -36,11 +36,13 @@ Rules: no gradients, no neon, no extra colors. Optional motif: logo mark as fain
 
 ## 6. Video standard
 - Platform: [TikTok]. 1080×1920, 30 fps, H.264 yuv420p, AAC 48 kHz. Build with HyperFrames.
-- Length: [15–30] s, driven by the voiceover. Never cut, speed up, or alter the voice.
-- Safe areas: no text in top 10%, right 12%, bottom 18%. Center compositions vertically.
+- Length: [15–30] s, driven by the voiceover. Cut only inside silences, move whole phrases or lengthen a pause. Never speed up, never cut inside a word.
+- Safe areas: **[strict (default): text inside y 288–1248, x 120–888, and x ≤ 780 below y=840 | wide: no text in top 10%, right 12%, bottom 18%]**. Center compositions vertically.
 - Structure: hook → one idea → solution/brand → end card (logo, closing line, contact, WhatsApp QR).
 - End card stays still ~1.5 s after the voice ends; contact + QR visible at least 2 s.
 - Theme: [dark / light / per video].
+- Style: **[cards (default) | connected story | studio]**. Characters allowed: **[no | drawn by Harakah | our own layered SVG: path]**.
+- Cover: 3 options for the first video, then the chosen one is the fixed template: [path].
 - Motion: no hard cuts, shared elements, words appear on their spoken moment, slow push-in, living background. No spinning, shaking, particles, clutter.
 - Before render: show preview frames + exact duration + list of all on-screen text, and wait for approval.
 
@@ -59,3 +61,7 @@ Rules: no gradients, no neon, no extra colors. Optional motif: logo mark as fain
 ## 8. Folders
 - One folder per video: `DD-MM-YYYY` (+ optional topic). Inside: brief.md, voice files, `<name>-hf/` project, final MP4.
 - Back up before big changes: `_backup_before_<reason>/`.
+
+## 9. Learned (dated, newest first)
+Corrections for THIS brand only. One line each: date, what was wrong, the rule. A correction about one video goes to its `brief.md`, not here.
+- 
