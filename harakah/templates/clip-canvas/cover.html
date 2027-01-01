@@ -1,0 +1,21 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8"><style>
+/* A designed cover, not a frame. Keep every element inside y 240-1680 (the centred 3:4 area). */
+@font-face{font-family:Head;src:url(assets/fonts/NotoKufiArabic-wght.ttf);font-weight:100 900}
+@font-face{font-family:Body;src:url(assets/fonts/IBMPlexSansArabic-SemiBold.ttf)}
+:root{--dark:#14213d;--main:#274690;--light:#f7f5ef;--soft:#dfe6f3;--accent:#ff9f1c}
+*{margin:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:var(--light)}
+body{position:relative;direction:rtl;text-align:center;color:var(--dark)}
+svg{position:absolute;left:0;top:0}
+.pill{position:absolute;top:300px;left:0;width:1080px}.pill span{display:inline-block;font:44px Body;color:var(--main);background:var(--light);border:3px solid var(--main);border-radius:60px;padding:8px 44px 16px}
+h1{position:absolute;top:410px;left:0;width:1080px;font:800 122px/1.46 Head;white-space:nowrap}h1 b{display:block;font-weight:800;color:var(--main);font-size:96px}
+.brand{position:absolute;left:0;width:1080px;top:1470px;font:800 76px/1.6 Head}
+</style></head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<div class="pill"><span>عنوان صغير</span></div><h1>أربع كلمات<b>تكفي الغلاف</b></h1>
+<div class="brand">اسم العلامة</div><!-- or <img src="assets/logo.png"> -->
+<script>
+const arch=(b,r,h)=>`M${540-r} ${b}C${540-r} ${b-h*.55} ${540-r*.86} ${b-h} 540 ${b-h}C${540+r*.86} ${b-h} ${540+r} ${b-h*.55} ${540+r} ${b}`;
+const person=(x,s,col,head)=>`<g transform="translate(${x} 1388) scale(${s})"><path d="M-52-22C-52-77-44.7-122 0-122C44.7-122 52-77 52-22" fill="none" style="stroke:var(${col})" stroke-width="44" stroke-linecap="round"/><circle cy="-178" r="34" style="fill:var(${head})"/></g>`;
+let o='<g fill="none" style="stroke:var(--soft)" stroke-width="26" opacity=".6">';for(let i=0;i<8;i++)o+=`<path d="${arch(2050,560+i*92,1190+i*120)}"/>`;
+document.getElementById('s').innerHTML=o+'</g>'+person(300,1.95,'--main','--accent')+person(780,1.95,'--dark','--dark');
+</script></body></html>
