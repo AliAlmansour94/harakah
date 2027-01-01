@@ -151,13 +151,15 @@ def check_browser():
 def find_hf_plugin():
     home = os.path.expanduser('~')
     pats = [os.path.join(home, '.claude', 'plugins', 'cache', '*', 'hyperframes', '*', 'skills', 'hyperframes', 'SKILL.md'),
+            # من 0.10 صار مصدر الإضافة مجلد skills نفسه، فلا يوجد مجلد فرعي بهذا الاسم
+            os.path.join(home, '.claude', 'plugins', 'cache', '*', 'hyperframes', '*', 'hyperframes', 'SKILL.md'),
             os.path.join(home, '.claude', 'skills', 'hyperframes', 'SKILL.md')]
     found = []
     for p in pats:
         found += glob.glob(p)
     vers = []
     for f in found:
-        m = re.search(r'hyperframes[\\/](\d+\.\d+\.\d+)[\\/]skills', f)
+        m = re.search(r'hyperframes[\\/](\d+\.\d+\.\d+)[\\/]', f)
         vers.append(m.group(1) if m else 'سكيل مستقل')
     return sorted(set(vers))
 
