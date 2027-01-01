@@ -76,7 +76,7 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\.cache\hyperframes\whisper
 ```powershell
 curl.exe -L -o "$env:USERPROFILE\.cache\hyperframes\whisper\models\ggml-large-v3.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3.bin
 ```
-المؤثرات ومزامنة الفم وفحص الجودة تحتاج numpy:
+المؤثرات وفحص الجودة تحتاج numpy:
 ```powershell
 python -m pip install numpy pillow
 ```

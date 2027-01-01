@@ -72,7 +72,7 @@ def visual(X, fps, F):
         t = j * max(1, k // 2) / fps
         if v < .004: st = t if st is None else st
         else:
-            if st is not None and min(t, limit) - st >= 2: out.append(finding("frames", f"الصورة شبه ثابتة {min(t, limit) - st:.1f} ث", where(F, st), st, "medium", "العناصر دخلت ثم توقفت", "أضف حدثًا على كلمة منطوقة، أو حركة كاميرا، أو فعلًا للشخصية"))
+            if st is not None and min(t, limit) - st >= 2: out.append(finding("frames", f"الصورة شبه ثابتة {min(t, limit) - st:.1f} ث", where(F, st), st, "medium", "العناصر دخلت ثم توقفت", "أضف حدثًا على كلمة منطوقة، أو حركة كاميرا، أو تحوّلًا في الشكل"))
             st = None
     if F:
         S = F["scenes"]; mid = [X[min(n - 1, int((s["start"] + s["end"]) / 2 * fps))] for s in S]
@@ -93,7 +93,7 @@ def sources(d, F):
     """things visible only in the code: small text, letter spacing and split letters in Arabic, unstable code, keys"""
     out = []; T = {f: f.read_text(encoding="utf8", errors="replace") for f in [*d.glob("*.html"), *d.glob("*.js"), *d.glob("*.css"), *d.glob("compositions/*.html")]}
     for f, s in T.items():
-        if f.name in ("lips.js", "mouth.js"): continue
+        if f.name == "mouth.js": continue
         ln = lambda i: s.count("\n", 0, i) + 1
         for m in re.finditer(r"font-size:\s*([\d.]+)px", s):
             if float(m[1]) < 28 * ((F or {}).get("width", 1080) / 1080 if (F or {}).get("height", 1920) > (F or {}).get("width", 1080) else 1): out.append(finding("code", f"نص صغير {m[1]}px", time=None, cause=f"{f.name}:{ln(m.start())}", fix="٣٠px فأكثر حتى يُقرأ على الجوال", key=f"small|{f.name}|{m[1]}"))
@@ -126,31 +126,6 @@ def engine(d, F):
         out.append(finding("check", f"{code or part}: {(f.get('text') or sel)[:60]}", where(F, t) if t is not None else "", t, "low" if passing else "high" if f.get("severity") == "error" else "medium", ("أثناء الدخول أو الخروج فقط. " if passing else "") + re.sub(r"\s+", " ", f.get("message", ""))[:170], re.sub(r"\s+", " ", f.get("fixHint") or f.get("fix") or "")[:170], key=f"check|{part}|{code}|{sel}"))
     return out
 
-def rig(d, F):
-    if not (d / "cast.js").exists(): return []
-    r = sh(["node", str(HERE / "rig_audit.mjs"), str(d), "--json"])
-    try: L = json.loads(r.stdout)
-    except ValueError: return [finding("people", "فحص المفاصل لم يشتغل", severity="high", cause=r.stderr[-160:], fix="أصلح cast.js")]
-    fix = {"stands still": "أعطه فعلًا على كلمة: explain أو look أو nod", "reach": "قرّب الشخصية من الغرض أو غيّر x", "slides": "اجعل مدة المشي أطول أو المسافة أقصر", "jumps": "باعد بين الفعلين ٠٫٣ ث", "length": "خطأ في المحرك: لا تعالجه في المشهد", "print": "قصّر الخطوة أو أطل المدة"}
-    return [finding("people", f"{o['who']}: {o['kind']}", o["scene"], o["t"], "medium" if "still" in o["kind"] else "high", f"القيمة {o['value']}", next((v for k, v in fix.items() if k in o["kind"]), ""), key=f"people|{o['who']}|{o['kind']}|{o['scene']}") for o in L]
-
-def mouth(d, F):
-    """does the mouth open when the voice is loud? compares lips.js with the real voice and finds the time difference"""
-    f = d / "lips.js"
-    if not (F and F.get("voice") and f.exists()): return [], None
-    sys.path.insert(0, str(HERE)); import lipsync
-    out, facts = [], {}; OPEN = dict(a=.85, e=.42, i=.22, o=.52, u=.26, f=.12, s=.13, l=.34, k=.38, m=0, _=0)
-    for name, js in re.findall(r"window\.(\w+) = (\[.*?\]);", f.read_text(encoding="utf8"), re.S):
-        L = json.loads(js); v = lipsync.loudness(d / F["voice"]); n = int(F["duration"] * 100); loud = np.zeros(n); i = int(F.get("voiceAt", 0) * 100); m = min(len(v), n - i); loud[i:i + m] = v[:m]
-        op = np.zeros(n); ends = [x[0] for x in L[1:]] + [L[-1][0] + .1]
-        for (t, k, g), e in zip(L, ends): op[max(0, int(t * 100)):max(0, int(e * 100))] = OPEN.get(k, 0) * g
-        a, b = int(L[0][0] * 100), min(n, int(ends[-1] * 100)); g = np.ones(7) / 7; x, y = np.convolve(op, g, "same")[a:b], np.convolve(loud, g, "same")[a:b]
-        c = {s: float(np.corrcoef(x[30:-30], np.roll(y, -s)[30:-30])[0, 1]) for s in range(-25, 26)}; best = max(c, key=c.get); wrong = float((x[y < .04] > .12).mean()) if (y < .04).any() else 0.0
-        facts[name] = {"match": round(c[0], 2), "offset_ms": -best * 10, "open_in_silence": round(wrong, 3)}
-        if abs(best) > 7 and c[best] - c[0] > .05: out.append(finding("mouth", f"الفم يسبق أو يتأخر {abs(best) * 10} مللي ثانية", severity="high", cause="--shift لا يساوي بداية الصوت", fix="أعد lipsync.py بنفس voiceAt", key=f"mouth|{name}|offset"))
-        if wrong > .15: out.append(finding("mouth", "الفم مفتوح والصوت ساكت", severity="medium", cause="توقيت الكلمات غير دقيق", fix="أعد lipsync.py مع --audio", key=f"mouth|{name}|silence"))
-    return out, facts
-
 def pictures(video, d, F, dur, fps):
     """what eyes need: a full frame per scene, a strip of every change, a strip of movement"""
     q = d / "qa"; jobs = []; asp = ""
@@ -169,12 +144,11 @@ def pictures(video, d, F, dur, fps):
 def write(d, R):
     q = d / "qa"; (q / "report.json").write_text(json.dumps(R, ensure_ascii=False, indent=1), encoding="utf8"); o = [f for f in R["findings"] if f["status"] != "fixed"]
     hard = [f for f in o if f["severity"] != "low" and f["status"] != "accepted"]; L = [f"# تقرير الجودة: {R['video']}", "", f"جولة {R['round']}، {R['date']}", "", "القياسات: " + "، ".join(f"{k} {v}" for k, v in R["facts"].items()), ""]
-    for k, v in (R.get("mouth") or {}).items(): L += [f"الفم ({k}): تطابق مع الصوت {v['match']}، فرق التوقيت {v['offset_ms']} مللي ثانية، مفتوح وقت السكوت {v['open_in_silence']:.0%}", ""]
     L += ["| رقم | المشكلة | المشهد | الثانية | الخطورة | السبب المحتمل | الإصلاح | الحالة |", "|---|---|---|---|---|---|---|---|"]
     st = {"open": "مفتوحة", "fixed": "انحلت، تأكدت في جولة {r}", "claimed": "عُدّلت، تنتظر إعادة الفحص", "accepted": "مقبولة: {n}", "back": "رجعت بعد الإصلاح"}
     for f in R["findings"]: L.append("| " + " | ".join(str(x).replace("|", "/") for x in (f["id"], f["problem"], f["scene"] or "الكل", "" if f["time"] is None else f["time"], SEV[f["severity"]], f["cause"], f["fix"], st[f["status"]].format(r=f.get("round_closed", ""), n=f.get("note", "")))) + " |")
     if not R["findings"]: L.append("| | لا مشاكل مقاسة | | | | | | |")
-    L += ["", "## صور للمراجعة بالعين", "", "افتح كل صورة وسجّل ما تراه بـ `review.py add`. راجع: نص مقصوص أو صغير، تداخل، توازن، تكرار، انتقال ضعيف، حركة جامدة، تشوه أو تغيّر في الشخصية، اتصال العربي واتجاهه.", ""] + [f"- [{'x' if p in R['looked'] else ' '}] {p}" for p in R["pictures"]]
+    L += ["", "## صور للمراجعة بالعين", "", "افتح كل صورة وسجّل ما تراه بـ `review.py add`. راجع: نص مقصوص أو صغير، تداخل، توازن، تكرار، انتقال ضعيف، حركة جامدة، اتصال العربي واتجاهه.", ""] + [f"- [{'x' if p in R['looked'] else ' '}] {p}" for p in R["pictures"]]
     left = len([p for p in R["pictures"] if p not in R["looked"]]); verdict = f"{len(hard)} مشكلة مفتوحة" if hard else f"باقي {left} صورة ما انشافت" if left else "لا مشاكل مفتوحة، والصور انشافت كلها. القرار الأخير لصاحب الفيديو"
     L += ["", f"**النتيجة:** {verdict}", ""]; (q / "report.md").write_text("\n".join(L), encoding="utf8"); return verdict
 
@@ -190,8 +164,8 @@ def main():
         q.mkdir(exist_ok=True); F = film(d); v = pathlib.Path(o.video)
         if not v.exists(): sys.exit(f"missing {v}")
         with ThreadPoolExecutor() as ex:
-            A, B, C, D, E = ex.submit(technical, v, F), ex.submit(engine, d, F), ex.submit(rig, d, F), ex.submit(mouth, d, F), ex.submit(frames, v); tech, facts, fps = A.result(); X = E.result(); new = tech + B.result() + C.result() + D.result()[0] + visual(X, fps or 30, F) + sources(d, F)
-        R.update(round=R["round"] + 1, date=datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), video=v.name, facts=facts, mouth=D.result()[1], looked=[]); seen = {f["key"]: f for f in new}
+            A, B, E = ex.submit(technical, v, F), ex.submit(engine, d, F), ex.submit(frames, v); tech, facts, fps = A.result(); X = E.result(); new = tech + B.result() + visual(X, fps or 30, F) + sources(d, F)
+        R.update(round=R["round"] + 1, date=datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), video=v.name, facts=facts, looked=[]); seen = {f["key"]: f for f in new}
         for f in R["findings"]:
             n = seen.pop(f["key"], None)
             if f["source"] == "eyes": continue  # only eyes can close what eyes found

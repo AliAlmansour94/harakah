@@ -4,7 +4,7 @@ import sys, pathlib, urllib.request
 B = "https://raw.githubusercontent.com/google/fonts/main/ofl/"
 F = {"NotoKufiArabic-wght.ttf": "notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf", "OFL-NotoKufiArabic.txt": "notokufiarabic/OFL.txt", "OFL-IBMPlexSansArabic.txt": "ibmplexsansarabic/OFL.txt",
      **{f"IBMPlexSansArabic-{w}.ttf": f"ibmplexsansarabic/IBMPlexSansArabic-{w}.ttf" for w in ("Regular", "Medium", "SemiBold", "Bold")}}
-if len(sys.argv) != 2: sys.exit(__doc__)
+if len(sys.argv) != 2 or sys.argv[1].startswith("-"): sys.exit(__doc__)
 d = pathlib.Path(sys.argv[1]); d.mkdir(parents=True, exist_ok=True)
 for n, u in F.items():
     if (d / n).exists(): print("kept", n); continue
